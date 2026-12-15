@@ -701,6 +701,8 @@ async function viaResolver(embedUrl) {
   if (Array.isArray(s.headers)) { for (const h of s.headers) if (h && h.name) headers[h.name] = String(h.value); }
   const out = { url: s.url, mime: /\.mp4(\?|$)/.test(s.url) ? "video/mp4" : "application/x-mpegURL", expiresInSeconds: 3600 };
   if (Object.keys(headers).length) out.headers = headers;
+  const subtitles = Array.isArray(res.subtitles) ? res.subtitles.filter((x) => x && x.lang && x.url) : [];
+  if (subtitles.length) out.subtitles = subtitles;
   return out;
 }
 
