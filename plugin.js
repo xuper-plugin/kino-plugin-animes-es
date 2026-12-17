@@ -860,7 +860,8 @@ function catalogEpisodesDoor(episodes2) {
 
 // src/plugin.js
 globalThis.__kinoDropPendingFetches = true;
-var BASE = "https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1%2Chenaojara%2Ctioanime%2Clatanime";
+var PLAIN_BASE = "https://pigamer37.alwaysdata.net";
+var BASE = PLAIN_BASE + "/onAirCatalogs=animeav1%2Chenaojara%2Ctioanime%2Clatanime";
 var GENRE_PAGE = 20;
 var LIST_TIMEOUT_MS = 8e3;
 var RESOLVE_TIMEOUT_MS = 8e3;
@@ -1017,7 +1018,8 @@ async function cached(key, freshMs, load) {
   }
 }
 async function getJson(url, timeoutMs) {
-  const r = await kino.fetch(url, { timeoutMs: timeoutMs || 15e3 });
+  let r = await kino.fetch(url, { timeoutMs: timeoutMs || 15e3 });
+  if (r.status >= 500 && url.startsWith(BASE + "/")) r = await kino.fetch(PLAIN_BASE + url.slice(BASE.length), { timeoutMs: timeoutMs || 15e3 });
   if (!r.ok) throw kino.error("unavailable", "AnimES backend answered " + r.status, { userMessage: t("unavailable") });
   try {
     return await r.json();

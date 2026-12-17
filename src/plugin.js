@@ -14,7 +14,8 @@ import { LOGO, LOGO_ASPECT } from "./logo.js";
 // Kino waits for every request a call left running before it delivers the call's answer; ask it to drop them once the call settles.
 globalThis.__kinoDropPendingFetches = true;
 
-const BASE = "https://pigamer37.alwaysdata.net/onAirCatalogs=animeav1%2Chenaojara%2Ctioanime%2Clatanime";
+const PLAIN_BASE = "https://pigamer37.alwaysdata.net";
+const BASE = PLAIN_BASE + "/onAirCatalogs=animeav1%2Chenaojara%2Ctioanime%2Clatanime";
 const GENRE_PAGE = 20;
 // A source that answers slower than this is left out of the answer, never holding the others back.
 const LIST_TIMEOUT_MS = 8000;
@@ -162,7 +163,9 @@ async function cached(key, freshMs, load) {
 // ---- 3. addon client ------------------------------------------------------------------------------------------
 
 async function getJson(url, timeoutMs) {
-  const r = await kino.fetch(url, { timeoutMs: timeoutMs || 15000 });
+  let r = await kino.fetch(url, { timeoutMs: timeoutMs || 15000 });
+  // The configured path has answered 502 while the plain one worked; the plain one still serves every route (|onair too).
+  if (r.status >= 500 && url.startsWith(BASE + "/")) r = await kino.fetch(PLAIN_BASE + url.slice(BASE.length), { timeoutMs: timeoutMs || 15000 });
   if (!r.ok) throw kino.error("unavailable", "AnimES backend answered " + r.status, { userMessage: t("unavailable") });
   try {
     return await r.json();
