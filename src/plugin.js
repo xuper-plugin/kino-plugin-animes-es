@@ -303,9 +303,34 @@ function parseRef(prefix, ref) {
   return { type: rest.slice(0, cut), id: rest.slice(cut + 1) };
 }
 
+// The title's year as "YYYY" (a string: Kino drops a number): the addon's releaseInfo/year/released, else a year that ends the
+// slug ("...-2016"). Only 1900..next year.
+function yearOf(m) {
+  const from = [m.releaseInfo, m.year, m.released].map((v) => /^(\d{4})/.exec(String(v == null ? "" : v))).find(Boolean);
+  const slug = /-((?:19|20)\d\d)(?:-|$)/.exec(String(m.id || "").split(":").pop());
+  const y = from ? from[1] : slug ? slug[1] : "";
+  return +y >= 1900 && +y <= new Date().getFullYear() + 1 ? y : "";
+}
+
+// The ids the addon states (Stremio's imdb_id; a TMDB id under moviedb_id/tmdb_id). A TMDB id is for a movie OR a show, so it
+// is kept only when the addon's own type for the title agrees with the kind Kino will get; the IMDb id has no kind.
+function idsOf(m) {
+  const ids = {};
+  const imdb = String(m.imdb_id || m.imdbId || "");
+  if (/^tt\d{6,10}$/.test(imdb)) ids.imdb = imdb;
+  const tmdb = Number(m.moviedb_id || m.tmdb_id || m.tmdb);
+  const kind = m.type === "movie" ? "movie" : m.type === "series" ? "series" : "";
+  if (Number.isInteger(tmdb) && tmdb > 0 && kind && kind === kindOf(m.id)) ids.tmdb = tmdb;
+  return ids;
+}
+
 // Short on purpose: cards show a line or two, and the cache has 256 KB for every list.
 function toItem(m) {
   const item = { id: kinoId(m.id), ref: itemRef(m.id), title: String(m.name || "").slice(0, 200), kind: kindOf(m.id) };
+  const year = yearOf(m);
+  if (year) item.year = year;
+  const ids = idsOf(m);
+  if (ids.imdb || ids.tmdb) item.ids = ids;
   if (m.poster) item.poster = String(m.poster);
   if (m.description) item.overview = String(m.description).slice(0, 300);
   if (Array.isArray(m.genres) && m.genres.length) item.genres = m.genres.slice(0, 5).map((g) => String(g).slice(0, 30));
@@ -527,14 +552,14 @@ async function metaOf(type, id) {
   return cached(`meta:${type}:${id}`, FRESH_META_MS, async () => {
     const meta = (await getJson(metaUrl(type, id))).meta;
     if (!meta) throw kino.error("not_found", "the backend has no title " + String(id).slice(0, 80));
-    const year = /^(\d{4})/.exec(String(meta.releaseInfo || meta.released || ""));
     return {
+      ids: idsOf({ ...meta, id }),
       title: String(meta.name || ""),
       poster: meta.poster || "",
       backdrop: meta.background || "",
       overview: String(meta.description || "").slice(0, 2000),
       genres: Array.isArray(meta.genres) ? meta.genres.slice(0, 5).map((g) => String(g).slice(0, 30)) : [],
-      year: year ? year[1] : "",
+      year: yearOf({ ...meta, id }),
       // [season, number, video id, thumbnail, air date]
       videos: (Array.isArray(meta.videos) ? meta.videos : [])
         .filter((v) => v && v.id && v.available !== false)
@@ -557,6 +582,7 @@ function seriesInfo(meta) {
   if (meta.overview) info.overview = meta.overview;
   if (meta.genres.length) info.genres = meta.genres;
   if (meta.year) info.year = meta.year;
+  if (meta.ids && (meta.ids.imdb || meta.ids.tmdb)) info.ids = meta.ids;
   return info;
 }
 
