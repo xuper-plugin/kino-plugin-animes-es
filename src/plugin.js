@@ -505,7 +505,7 @@ async function tabPage(tab) {
 
 // AnimES plays without kino-resolver (the sites' own HLS and the addon copies); only VOE goes through it and falls through to the next copy when it is missing: no install gate.
 let std = null;
-const standard = () => (std ??= makeStandardScreen({
+const standard = () => (std ??= makeStandardScreen({ pluginId: "animes-es",
   kino, name: "AnimES", logo: LOGO, logoAspect: LOGO_ASPECT, needsResolver: false, hasSettings: true,
   tabs: [
     { id: "inicio", label: "Inicio", labelEn: "Home" },

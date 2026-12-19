@@ -1,7 +1,7 @@
 {
   "id": "animes-es",
   "name": "AnimES",
-  "version": "1.7.13",
+  "version": "1.8.0",
   "apiVersion": 31,
   "entry": "plugin.js",
   "icon": "icon.png",
@@ -217,7 +217,7 @@
   },
   "signature": {
     "authorKey": "6693946bd5c56196960959c4b9665fad5094374bcb85ddb282f8bf762c835263",
-    "value": "78bb4ebc6a7e856d631b78d30ffb3e769532a603f3f0cbce79ac696c74cbb6a5f1761a87917f9e950bbedd731e3513a0f0682050dadf72afda11a7c6567d8704"
+    "value": "c16cbd7aa0d871d5c8d60226cdbcc12bcc7724cf975cfc75258db02d12fc7ddf3e8074e017a6927a0d4ba791415d06788a646ee7f5dec215dcb27d3a418c750a"
   },
   "bundles": [
     "xuper-plugin/kino-plugin-kino-resolver"
